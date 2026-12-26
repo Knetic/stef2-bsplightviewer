@@ -6,11 +6,11 @@ import struct
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT = Path(r'C:\Program Files (x86)\GOG Galaxy\Games\Star Trek Elite Force II\base')
-LEVEL = 'maps/m2l1-sfa.bsp'
 
 
 def vector(s):
@@ -39,10 +39,36 @@ def lights(ents):
     return result
 
 
-def package(base):
-    # Only data referenced by the Academy map is served. No disk cache.
-    with ZipFile(base / 'pak10.pk3') as z:
-        bsp = z.read(LEVEL)
+def catalog(base):
+    maps, textures = {}, {}
+    for pak in sorted(base.glob('*.pk3')):
+        with ZipFile(pak) as z:
+            for name in z.namelist():
+                key = name.lower()
+                if key.startswith('maps/') and key.endswith('.bsp'):
+                    maps[name[5:-4]] = (pak, name)
+                elif key.endswith('.dds'):
+                    textures[key] = (pak, name)
+    return maps, textures
+
+
+def bookmarks(ents, bounds):
+    views = {}
+    for kind, label in [('start', 'Player start'), ('deathmatch', 'DM spawn'),
+                        ('intermission', 'Intermission')]:
+        starts = [e for e in ents if e.get('classname') == 'info_player_'+kind and 'origin' in e]
+        for i, e in enumerate(starts):
+            x, y, z = vector(e['origin'])
+            pitch, yaw, _ = vector(e.get('angles', '0 0 0'))
+            views[label + (f' {i+1}' if len(starts)>1 else '')] = [
+                x, y, z+50, float(e.get('angle', yaw)), -pitch]
+    return views or {'Map center': [(bounds[i]+bounds[i+3])/2 for i in range(3)] + [0, 0]}
+
+
+def package(level, textures):
+    pak, name = level
+    with ZipFile(pak) as z:
+        bsp = z.read(name)
     if bsp[:8] != b'EF2!\x14\x00\x00\x00':
         raise ValueError('Expected EF2 BSP version 20')
 
@@ -73,13 +99,22 @@ def package(base):
 
     for i in (2, 5, 6, 7):
         append(str(i), lump(i))
-    wanted = {aliases.get(t, t)+'.dds': t for t in set(shaders)
-              if not t.startswith('textures/common/') or t.endswith('/black')}
-    for pak in ('pak15.pk3', 'pak16.pk3', 'pak20.pk3'):
-        with ZipFile(base / pak) as z:
-            for path in sorted(set(z.namelist()) & wanted.keys()):
-                append(wanted[path], z.read(path))
-    info = dict(shaders=shaders, ranges=ranges, lights=lights(ents), parts=parts)
+    wanted = {}
+    for t in sorted(set(shaders)):
+        if t.startswith('textures/common/') and not t.endswith('/black'):
+            continue
+        source = textures.get(aliases.get(t, t).lower()+'.dds')
+        if source:
+            pak, path = source
+            wanted.setdefault(pak, {}).setdefault(path, []).append(t)
+    for pak, paths in wanted.items():
+        with ZipFile(pak) as z:
+            for path, names in paths.items():
+                append(names[0], z.read(path))
+                for alias in names[1:]:
+                    parts[alias] = parts[names[0]]
+    info = dict(shaders=shaders, ranges=ranges, lights=lights(ents), parts=parts,
+                views=bookmarks(ents, models[0]))
     header = json.dumps(info, separators=(',', ':')).encode()
     header += b' ' * (-len(header) % 4)
     return struct.pack('<I', len(header)) + header + buffers
@@ -90,8 +125,17 @@ class Handler(BaseHTTPRequestHandler):
         route = self.path.split('?')[0]
         if self.headers.get('Host') != f'127.0.0.1:{self.server.server_port}':
             return self.send_error(403)
-        if route == '/academy':
-            data, mime = self.server.data, 'application/octet-stream'
+        if route == '/maps':
+            data, mime = json.dumps(sorted(self.server.maps)).encode(), 'application/json'
+        elif route.startswith('/map/'):
+            level = self.server.maps.get(unquote(route[5:]))
+            if not level:
+                return self.send_error(404)
+            try:
+                data = package(level, self.server.textures)
+            except (ValueError, KeyError, IndexError, struct.error):
+                return self.send_error(422, 'Unsupported BSP')
+            mime = 'application/octet-stream'
         elif route in ('/', '/index.html', '/viewer.js', '/style.css', '/render.js'):
             path = ROOT / ('index.html' if route == '/' else route[1:])
             mime = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript'}[path.suffix]
@@ -113,11 +157,11 @@ if __name__ == '__main__':
     parser.add_argument('--port', type=int, default=0)
     parser.add_argument('--no-browser', action='store_true')
     args = parser.parse_args()
-    data = package(args.base)
+    maps, textures = catalog(args.base)
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:
-        server.data = data
+        server.maps, server.textures = maps, textures
         url = f'http://127.0.0.1:{server.server_port}/'
-        print(f'Starfleet Academy   {url}   Ctrl+C to stop', flush=True)
+        print(f'{len(maps)} maps   {url}   Ctrl+C to stop', flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:

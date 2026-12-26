@@ -1,7 +1,8 @@
 import {renderer,add,sub,mul,unit,cross} from './render.js'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
-const places={
+let places
+const academy={
   'Atrium':[ -5800,1248,-78,0,4 ],
   'Spotlights':[ -1034,850,-138,-90,13 ],
   'Courtyard':[ -3310,-240,-8,-77,-10 ],
@@ -29,7 +30,7 @@ function fly(){
   const l=lights[state.selected-1]
   if(!l)return
   const dir=unit(sub(state.eye,l.pos))
-  const offset=l.kind==='Spot'?sub([-1034,720,-115],l.pos):Math.hypot(...dir)?mul(dir,90):[90,0,0]
+  const offset=places===academy&&l.kind==='Spot'?sub([-1034,720,-115],l.pos):Math.hypot(...dir)?mul(dir,90):[90,0,0]
   state.eye=add(l.pos,offset)
   orient(Math.atan2(-offset[1],-offset[0]),Math.atan2(-offset[2],Math.hypot(...offset.slice(0,2))))
   canvas.focus()
@@ -142,7 +143,7 @@ function controls(){
     if(e.target.matches('input,select')&&!['Escape','KeyF'].includes(e.code))return
     if(e.repeat)return
     if(e.code==='Escape'){select(0);canvas.focus()}
-    if(e.code==='Home')jump(places.Atrium)
+    if(e.code==='Home')jump(Object.values(places)[0])
     if(e.code==='KeyH')$('hide').click()
     if(e.code==='KeyX')$('xray').click()
     if(e.code==='KeyF')fly()
@@ -184,7 +185,7 @@ function controls(){
     $('scene').classList.toggle('locked',!!document.pointerLockElement)
   }
   canvas.onwheel=e=>{e.preventDefault();state.eye=add(state.eye,mul(state.front,-Math.sign(e.deltaY)*36));dirty=true}
-  jump(places.Atrium);refresh()
+  jump(Object.values(places)[0]);refresh()
   let last=performance.now(),listedAt=null
   function frame(t){
     const dt=Math.min(.06,(t-last)/1000);last=t
@@ -217,10 +218,35 @@ function controls(){
   requestAnimationFrame(frame)
 }
 async function start(){
-  const response=await fetch('/academy')
+  const maps=await (await fetch('/maps')).json()
+  if(!maps.length)throw Error('No BSP maps found in the installed PK3s.')
+  const picker=$('map'),requested=new URLSearchParams(location.search).get('map')
+  const name=maps.includes(requested)?requested:maps.includes('m2l1-sfa')?'m2l1-sfa':maps[0]
+  const categories=[
+    ['Campaign',/^m[0-9]/],['Enterprise',/^ent-/],['Multiplayer',/(^|_)(dm|ctf|hm)_/],['Other',/.*/]
+  ]
+  const groups=new Map()
+  for(const id of maps.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))){
+    const [label]=categories.find(([,pattern])=>pattern.test(id))
+    if(!groups.has(label)){
+      const group=document.createElement('optgroup')
+      group.label=label;groups.set(label,group)
+    }
+    groups.get(label).append(new Option(id==='m2l1-sfa'?'m2l1-sfa · Starfleet Academy':id,id))
+  }
+  for(const [label] of categories)if(groups.has(label))picker.append(groups.get(label))
+  picker.value=name;picker.disabled=false
+  // Navigation releases the old WebGL context and gives each map a bookmarkable URL.
+  picker.onchange=()=>location.search='?map='+encodeURIComponent(picker.value)
+  window.onpageshow=()=>{picker.value=name}
+  document.title=name+' · BSP Light Viewer'
+  $('message').textContent='Reading '+name+'…'
+  const response=await fetch('/map/'+encodeURIComponent(name))
   if(!response.ok)throw Error('Cannot load the map')
   const bytes=await response.arrayBuffer(),length=new DataView(bytes).getUint32(0,true)
   const info=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,length)))
+  places=name==='m2l1-sfa'?academy:info.views
+  if(!info.parts[2][1])$('note').textContent='No baked lightmaps'
   lights=info.lights;render=renderer(canvas,bytes.slice(4+length),info)
   controls();$('message').hidden=true
 }

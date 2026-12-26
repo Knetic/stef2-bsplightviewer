@@ -1,6 +1,6 @@
 # BSP Light Viewer
 
-Explore Star Trek Elite Force II's Starfleet Academy map (`m2l1-sfa`) and inspect its 557 original light entities. Requires Python 3.9+ and a WebGL 2 browser. No pip or npm dependencies.
+Explore Star Trek Elite Force II maps and inspect their original light entities. Requires Python 3.9+ and a WebGL 2 browser. No pip or npm dependencies.
 
 Double-click **Start viewer.cmd** on Windows. Keep the console open while viewing and press Ctrl+C there to stop. The launcher uses the default GOG Galaxy installation under Program Files (x86). For another installation run
 
@@ -8,15 +8,19 @@ Double-click **Start viewer.cmd** on Windows. Keep the console open while viewin
 py -3 viewer.py --base "D:\Games\Star Trek Elite Force II\base"
 ```
 
-The local server binds only to 127.0.0.1 on an available port. Use `--no-browser` to print the address without opening it or `--port 18247` to set the port. The game files stay in the installation. The server reads pak10, pak15, pak16 and pak20 into memory on startup.
+The local server binds only to 127.0.0.1 on an available port. Use `--no-browser` to print the address without opening it or `--port 18247` to set the port. The game files stay in the installation. The server indexes installed PK3s and loads only the requested BSP and its referenced textures.
 
 ## Explore
 
-Drag to look or double-click for mouse capture. WASD flies relative to the camera, Q/E move down/up, Shift accelerates and left Ctrl slows down. Home returns to the atrium. Use **Jump to view** to visit the room with all five spotlights.
+Choose a BSP in the header. The default is Starfleet Academy (`m2l1-sfa`). Switching maps opens a fresh view and resets filters. Bookmark the URL to return to that map. Other maps use player starts and multiplayer spawns for camera bookmarks. Some utility maps have no baked lighting.
+
+Drag to look or double-click for mouse capture. WASD flies relative to the camera, Q/E move down/up, Shift accelerates and left Ctrl slows down. Home returns to the starting view. On Academy, this is the atrium. Use **Jump to view** to visit the room with all five spotlights.
 
 Click a diamond to inspect it, or select a nearby light or a numbered entry. F frames the selection. Esc releases mouse capture or deselects. X shows markers through walls. H hides all annotations. Textured, Lightmap and Fullbright share the same camera. Exposure is a display multiplier.
 
 The three scope toggles combine with the three light types. To see just the spots, turn off Point and Sun. The totals count matching lights across the entire map, including those outside the view. Toggling markers leaves the baked lighting intact.
+
+The following counts are for Starfleet Academy.
 
 - World only (236) has NO_ENTITIES, bit 2. Entity only (99) has NO_WORLD, bit 64. The remaining 222 affect both.
 - The 547 point lights include six with dangling target references. The compiled sphere light records give those six point type and no direction. Five lights have the SUN flag, bit 8, and are categorized separately even though they have targets.

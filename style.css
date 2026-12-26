@@ -3,7 +3,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font:14px "Segoe UI",sans-serif;overflow:hidden}
 header,.row,#toolbar,#modes,label,#hud,.legend{display:flex;align-items:center}
 header{height:59px;border-bottom:1px solid var(--line);gap:12px;padding:0 18px;background:#181d23}
-header b{font-size:16px;letter-spacing:-.3px}header strong{font-weight:500}
+header b{font-size:16px;letter-spacing:-.3px}#map{min-width:0;max-width:38vw;color:var(--mint);font-weight:500}
 header svg,#total{color:var(--mint)}.divider{height:24px;border-right:1px solid var(--line);margin:0 6px}
 small,#coords,#total,pre,dd,#tag{font:12px Consolas,monospace}
 small{color:var(--dim)}#place,#all,#clear,#close{margin-left:auto}
@@ -42,7 +42,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--mint);font-size:13px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#c8d5dc}
 dialog{width:min(400px,95vw);background:#171e26;color:inherit;border:1px solid #424e5c;border-radius:12px;padding:20px}dialog::backdrop{background:#0008}
 @media(max-width:1000px){#tip,header small{display:none}main{grid-template-columns:minmax(0,1fr) 282px}aside section{padding:13px}}
-@media(max-width:740px){header strong,.divider,header svg{display:none}header{padding:0 8px;gap:6px}header b{font-size:13px}main{grid-template-columns:1fr;grid-template-rows:56% 44%}aside{border-top:1px solid var(--line)}#toolbar{left:5px;top:5px;gap:4px}#toolbar button{padding:6px;font-size:12px}}
+@media(max-width:740px){header b,.divider,header svg{display:none}header{padding:0 8px;gap:6px}header b{font-size:13px}main{grid-template-columns:1fr;grid-template-rows:56% 44%}aside{border-top:1px solid var(--line)}#toolbar{left:5px;top:5px;gap:4px}#toolbar button{padding:6px;font-size:12px}}
 #scene.locked:after{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 0 1px #151b21;pointer-events:none}
 #nearby{margin-top:10px}
 #nearby button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:8px 5px}

@@ -59,7 +59,7 @@ function mesh(data,info) {
   return {batches:batches.sort((a,b)=>a.kind-b.kind),vertices:new Float32Array(vertices),indices:new Uint32Array(all)}
 }
 
-// Decode the Academy's BC2 / DXT3 images once, including explicit 4-bit alpha.
+// Decode the game's BC2 / DXT3 images once, including explicit 4-bit alpha.
 function texture(gl,bytes){
   const h=new DataView(bytes.buffer,bytes.byteOffset),w=h.getUint32(16,true),height=h.getUint32(12,true)
   if(h.getUint32(84,true)!==0x33545844) throw Error('Expected DXT3')
@@ -229,7 +229,7 @@ export function renderer(canvas,buffer,info){
   const part=name=>new Uint8Array(buffer,...info.parts[name])
   for(const b of batches)b.texture=texture(gl,part(b.name))
   gl.activeTexture(gl.TEXTURE1)
-  const lm=part(2),arr=gl.TEXTURE_2D_ARRAY
+  const lm=info.parts[2][1]?part(2):new Uint8Array(49152).fill(255),arr=gl.TEXTURE_2D_ARRAY
   gl.bindTexture(arr,gl.createTexture())
   gl.texImage3D(arr,0,gl.RGB8,128,128,lm.length/49152,0,gl.RGB,gl.UNSIGNED_BYTE,lm)
   gl.texParameteri(arr,gl.TEXTURE_MIN_FILTER,gl.LINEAR)

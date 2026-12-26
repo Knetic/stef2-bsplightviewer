@@ -8,13 +8,13 @@
 <body>
 <header>
   <svg width="25" height="31" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1 23 16 12 31 1 16Z M1 16H23 M12 1V31 M1 16 12 11 23 16 12 21Z"/></svg>
-  <b>BSP Light Viewer</b><span class="divider"></span><strong>Starfleet Academy</strong><small>m2l1-sfa.bsp</small>
+  <b>BSP Light Viewer</b><span class="divider"></span><select id="map" aria-label="Map" disabled></select><small id="note"></small>
   <select id="place" aria-label="Camera bookmarks"><option value="">Jump to view…</option></select>
   <button id="help">Controls &nbsp;?</button>
 </header>
 <main>
   <section id="scene">
-    <canvas tabindex="0" aria-label="Starfleet Academy fly camera"></canvas>
+    <canvas tabindex="0" aria-label="Map fly camera"></canvas>
     <div id="toolbar">
       <div id="modes"><button class="on">Textured</button><button>Lightmap</button><button>Fullbright</button></div>
       <button id="xray" aria-pressed="false" title="Show markers through walls (X)">X-ray</button>
@@ -48,7 +48,7 @@
     <dt>Fast / precise</dt><dd>Shift / Ctrl</dd><dt>Dolly</dt><dd>Scroll wheel</dd>
     <dt>Inspect</dt><dd>Click a diamond</dd><dt>Frame selection</dt><dd>F</dd>
     <dt>Through walls</dt><dd>X</dd><dt>Hide markers</dt><dd>H</dd>
-    <dt>Return to atrium</dt><dd>Home</dd><dt>Deselect</dt><dd>Esc</dd>
+    <dt>Starting view</dt><dd>Home</dd><dt>Deselect</dt><dd>Esc</dd>
   </dl>
   <p>Double-click the scene to capture the mouse. Esc releases it. The camera passes through walls.</p>
   <p>Filters change the markers only. Surface lighting is baked into the map. X-ray reveals lights and envelopes behind geometry.</p>
