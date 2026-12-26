@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pk3
+*.bsp
+*.dds
+*.tga
+.venv/

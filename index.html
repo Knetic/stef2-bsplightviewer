@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starfleet Academy · BSP Light Viewer</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg width="25" height="31" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1 23 16 12 31 1 16Z M1 16H23 M12 1V31 M1 16 12 11 23 16 12 21Z"/></svg>
+  <b>BSP Light Viewer</b><span class="divider"></span><strong>Starfleet Academy</strong><small>m2l1-sfa.bsp</small>
+  <select id="place" aria-label="Camera bookmarks"><option value="">Jump to view…</option></select>
+  <button id="help">Controls &nbsp;?</button>
+</header>
+<main>
+  <section id="scene">
+    <canvas tabindex="0" aria-label="Starfleet Academy fly camera"></canvas>
+    <div id="toolbar">
+      <div id="modes"><button class="on">Textured</button><button>Lightmap</button><button>Fullbright</button></div>
+      <button id="xray" aria-pressed="false" title="Show markers through walls (X)">X-ray</button>
+      <button id="hide" aria-pressed="false" title="Hide all markers (H)">Hide lights</button>
+    </div>
+    <div id="message">Reading Academy geometry…</div>
+    <div id="tag"></div>
+    <div id="hud"><span id="coords"></span><span id="tip">Right drag to look · WASD fly · Q/E down/up · Click a light</span></div>
+  </section>
+  <aside>
+    <section class="filters">
+      <div class="row"><h2>Lights</h2><span id="total"></span><button id="all">Reset</button></div>
+      <div id="groups"></div>
+      <div id="types"></div>
+      <div class="legend"><i></i>Hotspot <i></i>Penumbra</div>
+      <label>Marker size<input id="size" type="range" min="2" max="20" step="0.5" value="7"></label>
+      <label>Exposure<input id="exposure" type="range" min="0.3" max="3.5" step="0.05" value="1.25"></label>
+    </section>
+    <section id="inspector">
+      <div class="row"><h2>Inspector</h2><button id="clear" hidden>Deselect ×</button></div>
+      <div class="row picker"><select id="lights" aria-label="Inspect a light"></select><button id="focus" disabled>Fly to</button></div>
+      <div id="details"></div>
+    </section>
+  </aside>
+</main>
+<dialog>
+  <div class="row"><h2>Camera &amp; tools</h2><button id="close">Close</button></div>
+  <dl>
+    <dt>Look around</dt><dd>Right drag or left drag</dd>
+    <dt>Fly</dt><dd>W A S D</dd><dt>Down / up</dt><dd>Q / E</dd>
+    <dt>Fast / precise</dt><dd>Shift / Ctrl</dd><dt>Dolly</dt><dd>Scroll wheel</dd>
+    <dt>Inspect</dt><dd>Click a diamond</dd><dt>Frame selection</dt><dd>F</dd>
+    <dt>Through walls</dt><dd>X</dd><dt>Hide markers</dt><dd>H</dd>
+    <dt>Return to atrium</dt><dd>Home</dd><dt>Deselect</dt><dd>Esc</dd>
+  </dl>
+  <p>Double-click the scene to capture the mouse. Esc releases it. The camera passes through walls.</p>
+  <p>Filters change the markers only. Surface lighting is baked into the map. X-ray reveals lights and envelopes behind geometry.</p>
+  <p>Spotlights show both cones. A selected point light shows its start and end distances in mint and amber.</p>
+</dialog>
+<script type="module" src="viewer.js"></script>
+</body></html>
